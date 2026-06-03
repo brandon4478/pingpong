@@ -1,0 +1,6 @@
+.vercel
+.azure
+infra/
+azure.yaml
+Dockerfile
+*.env

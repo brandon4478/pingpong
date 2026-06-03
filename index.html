@@ -54,11 +54,12 @@
       transition: background 0.15s, color 0.15s;
       min-width: 200px;
     }
-    .menu-btn:hover, .menu-btn:focus { background: #fff; color: #0a0a0f; outline: none; }
+    .menu-btn:hover { background: #fff; color: #0a0a0f; }
+    .menu-btn:focus-visible { background: #fff; color: #0a0a0f; outline: 2px solid #fff; outline-offset: 3px; }
 
     .menu-hint {
       font-size: 0.7rem;
-      color: #444;
+      color: #888;
       text-align: center;
       line-height: 2;
       margin-top: 8px;
@@ -108,8 +109,10 @@
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
       transition: background 0.1s;
+      /* buttons need an accessible role — applied via HTML attribute */
     }
     .tbtn:active { background: rgba(255,255,255,0.25); }
+    .tbtn:focus-visible { outline: 2px solid rgba(255,255,255,0.6); outline-offset: 3px; }
 
     @media (max-width: 700px), (pointer: coarse) {
       #touch-ui { display: block; }
@@ -129,17 +132,17 @@
   </p>
 </div>
 
-<canvas id="canvas"></canvas>
+<canvas id="canvas" role="application" aria-label="Ping Pong game"></canvas>
 
 <!-- ═══════════════════════════ TOUCH UI ═══════════════════════════════════ -->
-<div id="touch-ui">
+<div id="touch-ui" aria-label="Game controls" role="group">
   <div class="touch-half" id="th-left">
-    <div class="tbtn" id="tl-up">▲</div>
-    <div class="tbtn" id="tl-dn">▼</div>
+    <div class="tbtn" id="tl-up" role="button" tabindex="0" aria-label="Player 1 up">▲</div>
+    <div class="tbtn" id="tl-dn" role="button" tabindex="0" aria-label="Player 1 down">▼</div>
   </div>
   <div class="touch-half" id="th-right">
-    <div class="tbtn" id="tr-up">▲</div>
-    <div class="tbtn" id="tr-dn">▼</div>
+    <div class="tbtn" id="tr-up" role="button" tabindex="0" aria-label="Player 2 up">▲</div>
+    <div class="tbtn" id="tr-dn" role="button" tabindex="0" aria-label="Player 2 down">▼</div>
   </div>
 </div>
 
@@ -278,8 +281,9 @@ bindTouch('tr-dn', 'rDn');
 // ═══════════════════════════════════════════════════════════════════════════
 //  MENU BUTTONS
 // ═══════════════════════════════════════════════════════════════════════════
-document.getElementById('btn-1p').addEventListener('click', () => startGame('1p'));
-document.getElementById('btn-2p').addEventListener('click', () => startGame('2p'));
+// Warm up AudioContext on the user gesture so the first SFX always plays
+document.getElementById('btn-1p').addEventListener('click', () => { audio(); startGame('1p'); });
+document.getElementById('btn-2p').addEventListener('click', () => { audio(); startGame('2p'); });
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  LIFECYCLE HELPERS
@@ -289,14 +293,15 @@ function startGame(m) {
   pad.left.y  = VH/2 - PAD_H/2;  pad.left.vy  = 0;  pad.left.score  = 0;
   pad.right.y = VH/2 - PAD_H/2;  pad.right.vy = 0;  pad.right.score = 0;
 
-  // Show/hide touch controls based on mode
+  // Show/hide touch controls based on mode.
+  // Use inline style for width — ID selector specificity would override class-based overrides.
   const thRight = document.getElementById('th-right');
   const thLeft  = document.getElementById('th-left');
   if (m === '1p') {
-    thLeft.className  = 'touch-half full';   // full width for P1
+    thLeft.style.width  = '100%';
     thRight.style.display = 'none';
   } else {
-    thLeft.className  = 'touch-half';
+    thLeft.style.width  = '';
     thRight.style.display = '';
   }
 
